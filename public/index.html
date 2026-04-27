@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taller JWT - Demo Interactiva</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-1: #f6efe5;
+            --bg-2: #e4f1ee;
+            --ink: #132a13;
+            --ink-soft: #31572c;
+            --card: #fffdf8;
+            --accent: #f28482;
+            --accent-2: #84a59d;
+            --ok: #2f7d32;
+            --error: #b00020;
+            --border: #dcd2c7;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Manrope', sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at 15% 20%, #ffd6a5 0%, transparent 32%),
+                radial-gradient(circle at 85% 80%, #bde0fe 0%, transparent 38%),
+                linear-gradient(140deg, var(--bg-1), var(--bg-2));
+            display: grid;
+            place-items: center;
+            padding: 24px;
+        }
+
+        .panel {
+            width: min(920px, 100%);
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 28px;
+            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.08);
+            animation: fadeUp 0.55s ease;
+        }
+
+        .title {
+            margin: 0;
+            font-size: clamp(1.4rem, 3vw, 2rem);
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            margin: 8px 0 22px;
+            color: var(--ink-soft);
+            font-size: 0.98rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .card {
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            background: #fff;
+            animation: fadeUp 0.65s ease;
+        }
+
+        .card h2 {
+            margin: 0 0 10px;
+            font-size: 1.03rem;
+        }
+
+        .input {
+            width: 100%;
+            border: 1px solid #b6c2ba;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 0.96rem;
+            margin-bottom: 10px;
+            font-family: inherit;
+        }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        button {
+            border: none;
+            border-radius: 10px;
+            padding: 10px 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform .12s ease, opacity .2s ease;
+            font-family: inherit;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .primary { background: var(--accent); color: #2b1313; }
+        .secondary { background: var(--accent-2); color: #0d2e27; }
+        .ghost { background: #eaf4f4; color: #16302b; border: 1px solid #c7dbd7; }
+
+        .status {
+            margin: 10px 0 0;
+            font-size: 0.94rem;
+            font-weight: 600;
+        }
+
+        .ok { color: var(--ok); }
+        .error { color: var(--error); }
+
+        .token {
+            margin-top: 12px;
+            font-family: 'Space Mono', monospace;
+            background: #111;
+            color: #ecf9f4;
+            border-radius: 10px;
+            padding: 10px;
+            font-size: .8rem;
+            max-height: 128px;
+            overflow: auto;
+            word-break: break-all;
+        }
+
+        .output {
+            margin-top: 12px;
+            font-family: 'Space Mono', monospace;
+            background: #1e1f24;
+            color: #d7f9ff;
+            border-radius: 10px;
+            padding: 12px;
+            min-height: 220px;
+            overflow: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-size: .84rem;
+        }
+
+        .tips {
+            margin-top: 16px;
+            border-top: 1px dashed var(--border);
+            padding-top: 12px;
+            color: #274029;
+            font-size: .92rem;
+        }
+
+        .tips b {
+            color: #132a13;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 820px) {
+            .grid { grid-template-columns: 1fr; }
+            .panel { padding: 18px; }
+        }
+    </style>
+</head>
+<body>
+    <main class="panel">
+        <h1 class="title">JWT con interfaz visual</h1>
+        <p class="subtitle">Inicia sesión, guarda tu token y prueba endpoints protegidos sin Postman.</p>
+
+        <section class="grid">
+            <article class="card">
+                <h2>1) Inicio de Sesión</h2>
+                <input class="input" id="email" type="email" value="avalegria@espe.edu.ec" placeholder="Correo">
+                <input class="input" id="password" type="password" value="AdonisA1010." placeholder="Contraseña">
+                <div class="btn-row">
+                    <button class="primary" id="btnLogin">Login</button>
+                    <button class="ghost" id="btnLimpiar">Limpiar salida</button>
+                </div>
+                <p class="status" id="status"></p>
+                <div class="token" id="tokenBox">Token: (aún no generado)</div>
+            </article>
+
+            <article class="card">
+                <h2>2) Endpoints protegidos</h2>
+                <div class="btn-row">
+                    <button class="secondary" id="btnDatos" disabled>Ver /datos-secretos</button>
+                    <button class="secondary" id="btnPerfil" disabled>Ver /perfil</button>
+                    <button class="ghost" id="btnLogout" disabled>Logout</button>
+                </div>
+                <div class="output" id="output">Aquí verás las respuestas JSON de tu API.</div>
+            </article>
+        </section>
+
+    </main>
+
+    <script>
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const statusEl = document.getElementById('status');
+        const tokenBox = document.getElementById('tokenBox');
+        const output = document.getElementById('output');
+
+        const btnLogin = document.getElementById('btnLogin');
+        const btnDatos = document.getElementById('btnDatos');
+        const btnPerfil = document.getElementById('btnPerfil');
+        const btnLogout = document.getElementById('btnLogout');
+        const btnLimpiar = document.getElementById('btnLimpiar');
+
+        let token = '';
+
+        const writeOutput = (title, data) => {
+            output.textContent = `${title}\n${JSON.stringify(data, null, 2)}`;
+        };
+
+        const setAuthedState = (enabled) => {
+            btnDatos.disabled = !enabled;
+            btnPerfil.disabled = !enabled;
+            btnLogout.disabled = !enabled;
+        };
+
+        const authHeader = () => ({
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        });
+
+        btnLogin.addEventListener('click', async () => {
+            statusEl.textContent = 'Procesando login...';
+            statusEl.className = 'status';
+
+            try {
+                const res = await fetch('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: emailInput.value.trim(),
+                        password: passwordInput.value
+                    })
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    statusEl.textContent = data.mensaje || 'Error al iniciar sesión';
+                    statusEl.classList.add('error');
+                    writeOutput('Respuesta /login (error)', data);
+                    return;
+                }
+
+                token = data.token;
+                tokenBox.textContent = `Token:\n${token}`;
+                statusEl.textContent = data.mensaje;
+                statusEl.classList.add('ok');
+                setAuthedState(true);
+                writeOutput('Respuesta /login', data);
+            } catch (error) {
+                statusEl.textContent = 'No se pudo conectar al servidor';
+                statusEl.classList.add('error');
+                writeOutput('Error de red', { detalle: error.message });
+            }
+        });
+
+        btnDatos.addEventListener('click', async () => {
+            const res = await fetch('/datos-secretos', { headers: authHeader() });
+            const data = await res.json();
+            writeOutput('Respuesta /datos-secretos', data);
+        });
+
+        btnPerfil.addEventListener('click', async () => {
+            const res = await fetch('/perfil', { headers: authHeader() });
+            const data = await res.json();
+            writeOutput('Respuesta /perfil', data);
+        });
+
+        btnLogout.addEventListener('click', async () => {
+            const res = await fetch('/logout', {
+                method: 'POST',
+                headers: authHeader()
+            });
+
+            const data = await res.json();
+            writeOutput('Respuesta /logout', data);
+
+            token = '';
+            tokenBox.textContent = 'Token: (cerraste sesión en el cliente)';
+            setAuthedState(false);
+            statusEl.textContent = 'Sesión local finalizada.';
+            statusEl.className = 'status ok';
+        });
+
+        btnLimpiar.addEventListener('click', () => {
+            output.textContent = 'Aquí verás las respuestas JSON de tu API.';
+            statusEl.textContent = '';
+            statusEl.className = 'status';
+        });
+    </script>
+</body>
+</html>
